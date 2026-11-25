@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:clickboard/src/core/services/file_storage.dart';
 import 'package:clickboard/src/core/services/supabase_storage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -65,6 +66,17 @@ void main() {
 
       expect(() => service.delete('documents/aviso.pdf'), throwsException);
     });
+  });
+
+  // Item de reuso (N3): o Supabase é um adaptador da interface FileStorage,
+  // usada por documentos e avisos.
+  test('SupabaseStorageService é um adaptador de FileStorage', () {
+    final service = SupabaseStorageService(
+      client: MockClient((_) async => http.Response('', 200)),
+      tokenProvider: () async => null,
+    );
+
+    expect(service, isA<FileStorage>());
   });
 
   // A tela mostra a mensagem da falha ao usuário: ela precisa ser legível,

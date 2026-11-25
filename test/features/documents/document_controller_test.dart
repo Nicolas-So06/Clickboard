@@ -1,3 +1,4 @@
+import 'package:clickboard/src/core/services/file_storage.dart';
 import 'package:clickboard/src/core/services/supabase_storage_service.dart';
 import 'package:clickboard/src/features/documents/controllers/document_controller.dart';
 import 'package:clickboard/src/features/documents/providers/document_providers.dart';
@@ -35,7 +36,7 @@ ProviderContainer _makeContainer({
   bool isCoordinator = false,
 }) {
   final container = ProviderContainer(overrides: [
-    supabaseStorageServiceProvider.overrideWithValue(fakeStorage),
+    fileStorageProvider.overrideWithValue(fakeStorage),
     documentRepositoryProvider.overrideWithValue(fakeRepo),
   ]);
 

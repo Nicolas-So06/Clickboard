@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mime/mime.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/services/file_storage.dart';
 import '../../../core/services/remote_file_service.dart';
 import '../../../core/services/supabase_storage_service.dart';
 import '../../../models/document_model.dart';
@@ -46,7 +47,7 @@ Future<void> documentFuture(DocumentFutureRef ref, {bool isRefreshed = false}) {
 @Riverpod(keepAlive: true)
 class DocumentController extends _$DocumentController {
   DocumentRepository get _documentRepository => ref.read(documentRepositoryProvider);
-  SupabaseStorageService get _storageService => ref.read(supabaseStorageServiceProvider);
+  FileStorage get _storageService => ref.read(fileStorageProvider);
   RemoteFileService get _remoteFileService => ref.read(remoteFileServiceProvider);
 
   @override

@@ -1,14 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/services/remote_file_service.dart';
-import '../../../core/services/supabase_storage_service.dart';
 import '../repository/document_repository.dart';
 
 part 'document_providers.g.dart';
 
-@Riverpod(keepAlive: true)
-SupabaseStorageService supabaseStorageService(SupabaseStorageServiceRef ref) =>
-    SupabaseStorageService();
+// O armazenamento de arquivos fica em `fileStorageProvider`
+// (core/services/file_storage.dart), compartilhado com os avisos.
 
 @Riverpod(keepAlive: true)
 RemoteFileService remoteFileService(RemoteFileServiceRef ref) =>
