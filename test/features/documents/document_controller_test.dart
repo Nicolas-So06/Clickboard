@@ -118,5 +118,28 @@ void main() {
         (_) => fail('esperava Left'),
       );
     });
+
+    // Regressão do item de reuso (N3): o comportamento de exclusão não pode
+    // mudar quando o controller passar a falar com o storage por uma
+    // interface (Adapter).
+    test('documento sem arquivo no storage: apaga só o registro', () async {
+      final fakeStorage = FakeStorageService();
+      final fakeRepo = FakeDocumentRepository();
+      final container = _makeContainer(
+        fakeStorage: fakeStorage,
+        fakeRepo: fakeRepo,
+        isCoordinator: true,
+      );
+      addTearDown(container.dispose);
+      final semArquivo = Document(id: 'doc-2', name: 'Aviso antigo.pdf');
+
+      final result = await container
+          .read(documentControllerProvider.notifier)
+          .deleteDocument(semArquivo);
+
+      expect(result.isRight(), isTrue);
+      expect(fakeStorage.deletedPaths, isEmpty,
+          reason: 'sem storagePath não há arquivo para apagar');
+    });
   });
 }
