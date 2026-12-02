@@ -282,8 +282,7 @@ Total de pontos: 33.
 
 Regra do valor final: o voto da maioria; sem maioria, a mediana (T6). Os itens T1, T3, T5 e T6 tiveram
 votos bem distantes e o ideal seria discutir e votar de novo; por falta de tempo antes da entrega, o
-time registrou a divergência e aplicou a regra. No T6 a divergência veio de o item já estar pronto
-desde a N2 (quem votou baixo considerou isso; quem votou alto estimou escrever as regras do zero).
+time registrou a divergência e aplicou a regra.
 
 **T6 já estava pronto:** as regras de `Notices` (só a coordenação escreve) e os testes no emulador
 (`firebase/rules-tests/rules.test.js`: aluno não grava em `Notices`, coordenação grava) vieram da N2.
