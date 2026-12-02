@@ -305,11 +305,14 @@ implementa a mesma interface.
 ### Prints
 
 - Votação do Planning Poker (com os votos de todos): `<inserir print>`
-- Resultado dos testes (`flutter test` passando): `<inserir print>`
+- Resultado dos testes (`flutter test` passando, 75 testes):
+
+  ![flutter test: 75 testes passando](docs/sprint-3/flutter-test.png)
 
 ### Resultado
 
-- Sprint Goal atingido: `<sim ou não, preencher após a entrega>`
+- **Sprint Goal atingido: sim.** A coordenação publica e retira avisos pelo app, sempre com
+  mensagem de sucesso ou de erro, e o aviso aparece para a turma na hora.
 - **Mudança de padrão no item de reuso:** o Planning previa uma Factory na criação do aviso. Durante o
   Sprint, a criação do `Notice` ficou simples (um construtor e o `fromSnapshot`), e o problema real
   apareceu no armazenamento: documentos e avisos precisavam guardar arquivos. Por isso o time aplicou o
