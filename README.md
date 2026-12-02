@@ -254,19 +254,36 @@ O que fica para depois e por quê:
 Sprint Goal: a coordenação publica e remove avisos pelo app e recebe sempre uma confirmação clara de
 sucesso ou erro, sem tela parada nem falha silenciosa.
 
-Backlog com a priorização (MoSCoW) e a estimativa (Planning Poker) definidas no Planning:
+Backlog com a priorização (MoSCoW) e a estimativa (Planning Poker):
 
 | Item | Descrição | Responsável | MoSCoW | Pts |
 |---|---|---|---|---|
-| T1 | Teste de regressão do fluxo de avisos, escrito antes de mexer (test-first) | Cirico | Must | 3 |
+| T1 | Teste de regressão do fluxo de avisos, escrito antes de mexer (test-first) | Cirico | Must | 2 |
 | T2 | `NoticeRepository`: `addNotice` e `deleteNotice` na coleção `Notices` | Cirico | Must | 3 |
 | T3 | `NoticeController`: `publishNotice` e `deleteNotice` com gate de coordenação e retorno `Either` | Cirico | Must | 5 |
 | T4 | UI: formulário de publicar (só coordenação) e ação de remover no aviso, com `SnackBar` de sucesso e de erro | Richard | Must | 5 |
-| T5 | Tratamento de erro ponta a ponta: nenhuma falha engolida, sem tela parada | Richard | Must | 3 |
-| T6 | `firestore.rules` para a coleção `Notices` (só coordenação escreve e apaga) e teste no emulador | Richard | Must | 3 |
+| T5 | Tratamento de erro ponta a ponta: nenhuma falha engolida, sem tela parada | Richard | Must | 8 |
+| T6 | `firestore.rules` para a coleção `Notices` (só coordenação escreve e apaga) e teste no emulador | Richard | Must | 5 |
 | T7 | Item de reuso: padrão de projeto com teste de regressão antes | Cirico e Richard | Should | 5 |
 
-Total de pontos: 27.
+Total de pontos: 33.
+
+**Votação do Planning Poker** (pelo grupo do WhatsApp, todos enviando no mesmo horário):
+
+| Item | João Vitor | Richard | Nicolas | João Emanuel | Final |
+|---|---|---|---|---|---|
+| T1 | 2 | 1 | 5 | 2 | 2 |
+| T2 | 3 | 3 | 3 | 3 | 3 |
+| T3 | 5 | 2 | 5 | 1 | 5 |
+| T4 | 8 | 5 | 5 | 5 | 5 |
+| T5 | 3 | 8 | 1 | 8 | 8 |
+| T6 | 1 | 2 | 8 | 13 | 5 |
+| T7 | 5 | 13 | 5 | 3 | 5 |
+
+Regra do valor final: o voto da maioria; sem maioria, a mediana (T6). Os itens T1, T3, T5 e T6 tiveram
+votos bem distantes e o ideal seria discutir e votar de novo; por falta de tempo antes da entrega, o
+time registrou a divergência e aplicou a regra. No T6 a divergência veio de o item já estar pronto
+desde a N2 (quem votou baixo considerou isso; quem votou alto estimou escrever as regras do zero).
 
 **T6 já estava pronto:** as regras de `Notices` (só a coordenação escreve) e os testes no emulador
 (`firebase/rules-tests/rules.test.js`: aluno não grava em `Notices`, coordenação grava) vieram da N2.
@@ -304,7 +321,9 @@ implementa a mesma interface.
 
 ### Prints
 
-- Votação do Planning Poker (com os votos de todos): `<inserir print>`
+- Votação do Planning Poker (com os votos de todos):
+
+  ![Votação do Planning Poker no grupo do WhatsApp](docs/sprint-3/planning-poker.png)
 - Resultado dos testes (`flutter test` passando, 75 testes):
 
   ![flutter test: 75 testes passando](docs/sprint-3/flutter-test.png)
