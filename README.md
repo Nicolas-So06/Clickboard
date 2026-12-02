@@ -29,10 +29,10 @@ Os papéis são **rotativos** entre as Sprints (prática de XP).
 
 | Integrante | Papel na Sprint 1 | Papel na Sprint 2 | Papel na Sprint 3 |
 |---|---|---|---|
-| Nicolas Soares Oliveira | Product Owner (PO) | Desenvolvedor | _<definir>_ |
-| João Vitor Cirico | Desenvolvedor | Product Owner (PO) | _<definir>_ |
-| João Emanuel Silva Neri | Scrum Master (SM) | Desenvolvedor | _<definir>_ |
-| Richard Machado dos Santos | Desenvolvedor | Scrum Master (SM) | _<definir>_ |
+| Nicolas Soares Oliveira | Product Owner (PO) | Desenvolvedor | Scrum Master (SM) |
+| João Vitor Cirico | Desenvolvedor | Product Owner (PO) | Desenvolvedor |
+| João Emanuel Silva Neri | Scrum Master (SM) | Desenvolvedor | Product Owner (PO) |
+| Richard Machado dos Santos | Desenvolvedor | Scrum Master (SM) | Desenvolvedor |
 
 > O Matheus Modro Krueger saiu do time no Sprint 2.
 
@@ -165,9 +165,27 @@ firebase emulators:exec --only firestore --project=demo-clickboard "npm --prefix
 
 ## 📣 Sprint 3 (N3)
 
+Na Sprint 3 o time mantém o que já foi feito na N1 e na N2 (permissões, acesso só com e-mail
+institucional, autorização no servidor e tratamento de erro) e entrega o controle dos avisos pela
+coordenação. Todo código novo tem teste, as mudanças entram por Pull Request revisado por um colega e
+a CI (`flutter analyze` e `flutter test`) precisa passar. Esta seção soma ao que já foi feito antes.
+
 > Pedido do cliente: *"Mandei um aviso novo para a turma e ninguém recebeu, e o app não me
 > disse nada. Também quero conseguir tirar do ar um aviso que saiu errado, sem pedir ajuda
 > para ninguém."*
+
+### Papéis do Sprint 3
+
+A cada sprint os papéis giram, e quem ainda não tinha sido PO ou SM assume agora.
+
+| Papel | Pessoa | GitHub |
+|---|---|---|
+| Product Owner | João Emanuel Silva Neri | `COXANAY` |
+| Scrum Master | Nícolas Soares Oliveira | `Nicolas-So06` |
+| Desenvolvedor | João Vitor Cirico | `Ciricoo` |
+| Desenvolvedor | Richard Machado dos Santos | `RichardMachadoSantos` |
+
+O PO e o SM também auxiliam nos reviews dos Pull Requests.
 
 ### 🔍 O que a equipe encontrou no código
 - A coordenação **não tinha como publicar nem retirar avisos pelo app**: o `NoticeRepository`
@@ -180,91 +198,153 @@ firebase emulators:exec --only firestore --project=demo-clickboard "npm --prefix
 - A notificação push (FCM) nunca funcionou: o token só era impresso no console e não existe
   servidor que envie a notificação.
 
-### 📝 User Story
+### User Story
 
-**US-03 - Publicar e retirar avisos com resposta clara**
-**Como** coordenação, **quero** publicar e retirar avisos pelo próprio app, sabendo na hora se
-deu certo ou errado, **para** que a turma receba o aviso certo sem eu depender de ninguém.
+#### US-03: publicar e remover avisos com feedback claro
 
-*Critérios de aceite:*
-- **Dado** que sou coordenação, **quando** publico um aviso com título e mensagem (ou arquivo),
-  **então** vejo "Aviso publicado para a turma" e ele aparece no topo do mural.
-- **Dado** um aluno com o app aberto no mural, **quando** a coordenação publica um aviso,
-  **então** o aviso aparece para ele sem reabrir o app.
-- **Dado** que a publicação falha (sem internet, servidor recusa, arquivo acima de 2 MB),
-  **quando** toco em publicar, **então** vejo o motivo em português, o formulário continua
-  aberto com o que digitei e nenhum aviso pela metade é criado.
-- **Dado** que sou coordenação, **quando** retiro um aviso e confirmo, **então** ele some do
-  mural de todos e vejo "Aviso retirado do mural".
-- **Dado** que sou aluno, **quando** abro um aviso, **então** não vejo as opções de publicar
-  nem retirar, e o servidor recusa se eu tentar por fora do app.
+Como coordenação, quero publicar e retirar avisos pelo próprio app e receber sempre uma confirmação
+clara de sucesso ou de erro, para saber que o aviso chegou (ou não) aos alunos e nunca ficar diante de
+uma tela parada.
 
-### 🗺️ Plano do release
+Verificação INVEST: é independente das histórias anteriores; é negociável, já que publicar, remover e
+o feedback de erro podem evoluir em etapas; tem valor direto para a coordenação; é estimável; é pequena
+o bastante para caber num Sprint; e é testável por testes de unidade, de widget e pelas regras no
+emulador.
 
-**Objetivo:** a coordenação publica e retira avisos sozinha, com resposta clara, e a turma
-recebe na hora.
+Critérios de aceite:
 
-| # | Item do MVP | MoSCoW | Justificativa |
-|---|---|---|---|
-| 1 | Publicar aviso pelo app (título + mensagem) | Must | É o pedido central do cliente |
-| 2 | Retirar aviso com confirmação | Must | "Tirar do ar um aviso que saiu errado" |
-| 3 | Mural em tempo real | Must | Causa do "ninguém recebeu" |
-| 4 | Resposta clara: prazo, erro em português, nada pela metade | Must | Causa do "o app não me disse nada" |
-| 5 | Item de reuso: `FileStorage` (Adapter) | Must | Exigido pela N3 e usado pelo anexo |
-| 6 | Anexar PDF ou imagem ao aviso | Should | Avisos antigos já eram PDF; útil, mas o texto resolve o pedido |
+- Dada a coordenação com um aviso válido preenchido, quando toca em publicar, então o aviso é salvo,
+  aparece na lista dos alunos (sem eles reabrirem o app) e ela recebe uma confirmação de sucesso.
+- Dada uma falha na publicação (sem rede, servidor recusa ou arquivo acima de 2 MB), quando a
+  coordenação toca em publicar, então ela recebe uma mensagem de erro clara, o formulário continua
+  aberto com o que digitou e o app não trava.
+- Dada a coordenação, quando ela remove um aviso e confirma, então ele some da lista de todos e ela
+  recebe confirmação; se a remoção falhar, ela recebe um erro claro.
+- Dado um aluno, quando ele acessa o mural, então não vê as ações de publicar e remover, e o servidor
+  recusa caso ele tente chamar direto.
 
-**Fica para depois:**
-- **Notificação push (Won't):** precisa de um servidor para enviar (Cloud Functions, que exige o
-  plano pago Blaze) e de guardar o token de cada aparelho. O mural em tempo real resolve o
-  pedido sem custo.
-- **Editar aviso (Could):** retirar e publicar de novo atende o caso do aviso errado.
+### Plano do release
 
-### 🏃 Sprint 3
+Objetivo: dar à coordenação o controle total dos avisos (publicar e remover) com feedback claro,
+acabando com a tela parada e o erro silencioso.
 
-**Sprint Goal:** *a coordenação publica e retira avisos pelo app e sempre sabe se deu certo; a
-turma vê o aviso na hora.*
+MVP (o mínimo que resolve o pedido do cliente):
 
-| Item | Descrição | MoSCoW | Pts (Planning Poker) |
-|---|---|---|---|
-| N3-1 | Teste de regressão + `FileStorage` (Adapter) | Must | _<votar>_ |
-| N3-2 | Repositório e controller: publicar, retirar, tempo real, prazo | Must | _<votar>_ |
-| N3-3 | Tela: botão Novo aviso, formulário, retirar com confirmação | Must | _<votar>_ |
-| N3-4 | Anexo no aviso | Should | _<votar>_ |
-| N3-5 | README da Sprint 3 + vídeo | Must | _<votar>_ |
+| Item | MoSCoW | Justificativa |
+|---|---|---|
+| Publicar aviso com feedback de sucesso ou erro | Must | É o coração do pedido do cliente: hoje não existe publicar aviso no app. |
+| Remover aviso com feedback de sucesso ou erro | Must | O cliente pediu publicar e retirar; sem remover a história não se completa. |
+| Nenhuma falha silenciosa e nenhuma tela parada | Must | O cliente foi explícito: resposta clara de sucesso ou erro, sempre. |
+| Regras do Firestore para a coleção `Notices` (só coordenação escreve e apaga) | Must | Defesa no servidor; sem isso qualquer logado poderia publicar. |
+| Item de reuso: padrão de projeto com teste de regressão | Should | Exigido na avaliação da N3 e aplica um padrão a um problema real do repositório. |
+| Validação do formulário (título obrigatório) | Should | Evita avisos vazios e deixa a mensagem de erro mais clara ao usuário. |
 
-**Definition of Done:** a mesma da Sprint 2 (teste no caminho principal, sem code smell novo,
-revisado por um colega em PR, mergeado na `main`, CI verde).
+O que fica para depois e por quê:
 
-**Papéis:** ver a tabela da equipe, coluna Sprint 3.
+- Confirmação antes de remover um aviso (diálogo): reduz remoção acidental, mas não é essencial para a
+  história (Could). *Acabou entregue; ver Resultado.*
+- Anexar arquivo ao aviso (upload, como nos documentos): útil, porém o aviso já funciona só com texto
+  (Could). *Acabou entregue; ver Resultado.*
+- Editar ou renomear um aviso: o cliente não pediu, está fora do escopo deste Sprint (Won't).
+- Notificações push de novo aviso: fora do escopo e envolveria custo e configuração extra (Won't). O
+  envio exige um servidor (Cloud Functions, do plano pago Blaze) e guardar o token de cada aparelho.
 
-### ♻️ Item de reuso: padrão Adapter
-- **Problema real:** o `DocumentController` dependia diretamente do `SupabaseStorageService`, e
-  os avisos também iam precisar guardar arquivos.
-- **Padrão:** **Adapter**. A interface `FileStorage` (`lib/src/core/services/file_storage.dart`)
-  define `upload` e `delete`; o `SupabaseStorageService` é o adaptador da API REST do Supabase.
-  Documentos e avisos usam a interface pelo `fileStorageProvider`; trocar de serviço é escrever
-  outro adaptador, sem mexer em quem usa.
-- **Teste que protege:** `test/features/documents/document_controller_test.dart` (regressão da
-  exclusão, escrita antes da mudança e passando antes e depois) e o teste de contrato em
-  `supabase_storage_service_test.dart`. Nos testes, o `FakeStorageService` implementa a mesma
-  interface.
+### Sprint 3
 
-### 🧪 Testes da Sprint 3
-- `test/features/notices/notice_repository_test.dart`: leitura de avisos antigos, gravação,
-  retirada e lista em tempo real.
-- `test/features/notices/notice_controller_test.dart`: só a coordenação publica/retira,
-  validação, recusa do storage, servidor sem resposta e anexo órfão.
-- `test/features/notices/notice_screens_test.dart`: botão Novo aviso só para a coordenação,
-  aviso aparecendo no mural sem recarregar, erro no formulário e retirada com confirmação.
+Sprint Goal: a coordenação publica e remove avisos pelo app e recebe sempre uma confirmação clara de
+sucesso ou erro, sem tela parada nem falha silenciosa.
 
-**Prints:**
-- _<print da votação do Planning Poker com os votos de todos>_
-- _<print do `flutter test` passando>_
+Backlog com a priorização (MoSCoW) e a estimativa (Planning Poker):
 
-### 📊 Resultado
-- **Sprint Goal:** _<atingido? sim/não e por quê>_
-- **O que ficou de fora:** notificação push (ver Plano do release).
-- **Vídeo:** _<preencher: link não-listado>_
+| Item | Descrição | Responsável | MoSCoW | Pts |
+|---|---|---|---|---|
+| T1 | Teste de regressão do fluxo de avisos, escrito antes de mexer (test-first) | Cirico | Must | 2 |
+| T2 | `NoticeRepository`: `addNotice` e `deleteNotice` na coleção `Notices` | Cirico | Must | 3 |
+| T3 | `NoticeController`: `publishNotice` e `deleteNotice` com gate de coordenação e retorno `Either` | Cirico | Must | 5 |
+| T4 | UI: formulário de publicar (só coordenação) e ação de remover no aviso, com `SnackBar` de sucesso e de erro | Richard | Must | 5 |
+| T5 | Tratamento de erro ponta a ponta: nenhuma falha engolida, sem tela parada | Richard | Must | 8 |
+| T6 | `firestore.rules` para a coleção `Notices` (só coordenação escreve e apaga) e teste no emulador | Richard | Must | 5 |
+| T7 | Item de reuso: padrão de projeto com teste de regressão antes | Cirico e Richard | Should | 5 |
+
+Total de pontos: 33.
+
+**Votação do Planning Poker** (pelo grupo do WhatsApp, todos enviando no mesmo horário):
+
+| Item | João Vitor | Richard | Nicolas | João Emanuel | Final |
+|---|---|---|---|---|---|
+| T1 | 2 | 1 | 5 | 2 | 2 |
+| T2 | 3 | 3 | 3 | 3 | 3 |
+| T3 | 5 | 2 | 5 | 1 | 5 |
+| T4 | 8 | 5 | 5 | 5 | 5 |
+| T5 | 3 | 8 | 1 | 8 | 8 |
+| T6 | 1 | 2 | 8 | 13 | 5 |
+| T7 | 5 | 13 | 5 | 3 | 5 |
+
+Regra do valor final: o voto da maioria; sem maioria, a mediana (T6). Os itens T1, T3, T5 e T6 tiveram
+votos bem distantes e o ideal seria discutir e votar de novo; por falta de tempo antes da entrega, o
+time registrou a divergência e aplicou a regra.
+
+**T6 já estava pronto:** as regras de `Notices` (só a coordenação escreve) e os testes no emulador
+(`firebase/rules-tests/rules.test.js`: aluno não grava em `Notices`, coordenação grava) vieram da N2.
+Conforme a N3, o item entra no backlog como pronto, com o teste que comprova.
+
+Definition of Done: uma história fica pronta quando tem teste automatizado cobrindo o caminho
+principal; as mensagens de sucesso e de erro são claras e em português, sem falha silenciosa; não
+introduz code smell conhecido; foi revisada por um colega em Pull Request (o PO e o SM podem revisar);
+está mergeada na `main`; a CI está verde (`flutter analyze` e `flutter test`); e o que funcionava na
+N1 e na N2 continua funcionando.
+
+### Item de reuso: padrão Adapter
+
+Padrão escolhido: **Adapter**.
+
+Onde foi aplicado: no armazenamento de arquivos. O `DocumentController` dependia diretamente do
+`SupabaseStorageService`, e os avisos também passaram a precisar guardar arquivos (anexo). A interface
+`FileStorage` (`lib/src/core/services/file_storage.dart`) define `upload` e `delete`; o
+`SupabaseStorageService` é o adaptador da API REST do Supabase. Documentos e avisos usam a interface
+pelo `fileStorageProvider`, e trocar de serviço (por exemplo, Firebase Storage) é escrever outro
+adaptador, sem mexer em quem usa.
+
+Teste que protege: `test/features/documents/document_controller_test.dart` (regressão da exclusão de
+documento, escrita antes da mudança e passando antes e depois) e o teste de contrato em
+`test/features/documents/supabase_storage_service_test.dart`. Nos testes, o `FakeStorageService`
+implementa a mesma interface.
+
+### Testes do Sprint 3
+- `test/features/notices/notice_repository_test.dart`: leitura de avisos antigos, gravação, retirada e
+  lista em tempo real.
+- `test/features/notices/notice_controller_test.dart`: só a coordenação publica/retira, validação,
+  recusa do storage, servidor sem resposta e anexo órfão.
+- `test/features/notices/notice_screens_test.dart`: botão Novo aviso só para a coordenação, aviso
+  aparecendo no mural sem recarregar, erro no formulário e retirada com confirmação.
+
+### Prints
+
+- Votação do Planning Poker (com os votos de todos):
+
+  ![Votação do Planning Poker no grupo do WhatsApp](docs/sprint-3/planning-poker.png)
+- Resultado dos testes (`flutter test` passando, 75 testes):
+
+  ![flutter test: 75 testes passando](docs/sprint-3/flutter-test.png)
+
+### Resultado
+
+- **Sprint Goal atingido: sim.** A coordenação publica e retira avisos pelo app, sempre com
+  mensagem de sucesso ou de erro, e o aviso aparece para a turma na hora.
+- **Mudança de padrão no item de reuso:** o Planning previa uma Factory na criação do aviso. Durante o
+  Sprint, a criação do `Notice` ficou simples (um construtor e o `fromSnapshot`), e o problema real
+  apareceu no armazenamento: documentos e avisos precisavam guardar arquivos. Por isso o time aplicou o
+  **Adapter** (`FileStorage`), com o teste de regressão escrito antes.
+- **Entregue além do MVP:** confirmação antes de retirar, anexo no aviso (até 2 MB) e o mural em tempo
+  real, que resolve o "ninguém recebeu" sem notificação push.
+- O que ficou de fora e por quê: notificações push (precisam de servidor pago) e editar aviso (o cliente
+  não pediu).
+- Vídeo de demonstração: <https://youtu.be/4CRCsHB8Xzc>
+
+### Links
+
+- Pipeline de CI (GitHub Actions): <https://github.com/Nicolas-So06/Clickboard/actions/workflows/ci.yaml>
+- Pull Requests principais do Sprint 3: [#32 — US-03 publicar e retirar avisos](https://github.com/Nicolas-So06/Clickboard/pull/32)
 
 ---
 
