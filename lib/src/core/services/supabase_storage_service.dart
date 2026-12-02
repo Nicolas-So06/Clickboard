@@ -4,11 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../supabase_config.dart';
+import 'file_storage.dart';
 
 /// Devolve o token (JWT) do usuário autenticado para o header Authorization.
 typedef AuthTokenProvider = Future<String?> Function();
 
-class SupabaseStorageService {
+/// Adaptador do Supabase Storage para a interface [FileStorage].
+class SupabaseStorageService implements FileStorage {
   final http.Client _client;
   final AuthTokenProvider _tokenProvider;
 
@@ -36,6 +38,7 @@ class SupabaseStorageService {
     };
   }
 
+  @override
   Future<String> upload({
     required String path,
     required Uint8List bytes,
@@ -58,6 +61,7 @@ class SupabaseStorageService {
     return '${SupabaseConfig.url}/storage/v1/object/public/$_bucket/$path';
   }
 
+  @override
   Future<void> delete(String path) async {
     final uri =
         Uri.parse('${SupabaseConfig.url}/storage/v1/object/$_bucket/$path');

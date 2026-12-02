@@ -1,16 +1,18 @@
 import 'dart:typed_data';
 
-import 'package:clickboard/src/core/services/supabase_storage_service.dart';
+import 'package:clickboard/src/core/services/file_storage.dart';
 
-/// Fake manual do [SupabaseStorageService] para testes unitários.
-/// Registra os caminhos passados a [delete] e permite forçar uma exceção.
-class FakeStorageService extends SupabaseStorageService {
+/// Fake manual do [FileStorage] para testes: sem rede, registra cada chamada
+/// e permite forçar falhas.
+class FakeStorageService implements FileStorage {
   final List<String> deletedPaths = [];
+  final List<String> uploadedPaths = [];
 
   /// Quando não nulo, [delete] lança esta exceção.
   Exception? errorOnDelete;
 
-  FakeStorageService() : super();
+  /// Quando não nulo, [upload] lança esta exceção.
+  Exception? errorOnUpload;
 
   @override
   Future<void> delete(String path) async {
@@ -23,6 +25,9 @@ class FakeStorageService extends SupabaseStorageService {
     required String path,
     required Uint8List bytes,
     String? contentType,
-  }) async =>
-      'https://fake.storage/$path';
+  }) async {
+    if (errorOnUpload != null) throw errorOnUpload!;
+    uploadedPaths.add(path);
+    return 'https://fake.storage/$path';
+  }
 }

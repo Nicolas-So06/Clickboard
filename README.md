@@ -27,12 +27,12 @@ Este documento descreve **o que foi entregue**, **como o projeto está organizad
 
 Os papéis são **rotativos** entre as Sprints (prática de XP).
 
-| Integrante | Papel na Sprint 1 | Papel na Sprint 2 |
-|---|---|---|
-| Nicolas Soares Oliveira | Product Owner (PO) | Desenvolvedor |
-| João Vitor Cirico | Desenvolvedor | Product Owner (PO) |
-| João Emanuel Silva Neri | Scrum Master (SM) | Desenvolvedor |
-| Richard Machado dos Santos | Desenvolvedor | Scrum Master (SM) |
+| Integrante | Papel na Sprint 1 | Papel na Sprint 2 | Papel na Sprint 3 |
+|---|---|---|---|
+| Nicolas Soares Oliveira | Product Owner (PO) | Desenvolvedor | _<definir>_ |
+| João Vitor Cirico | Desenvolvedor | Product Owner (PO) | _<definir>_ |
+| João Emanuel Silva Neri | Scrum Master (SM) | Desenvolvedor | _<definir>_ |
+| Richard Machado dos Santos | Desenvolvedor | Scrum Master (SM) | _<definir>_ |
 
 > O Matheus Modro Krueger saiu do time no Sprint 2.
 
@@ -159,7 +159,112 @@ firebase emulators:exec --only firestore --project=demo-clickboard "npm --prefix
 
 - **Pipeline de CI (GitHub Actions):** <https://github.com/Nicolas-So06/Clickboard/actions/workflows/ci.yaml>
 - **Pull Requests principais:** [#29 — Sprint 2 (N2)](https://github.com/Nicolas-So06/Clickboard/pull/29) (com revisão)
-- **Vídeo de demonstração:** _<preencher: link não-listado>_
+- **Vídeo de demonstração:** <https://youtu.be/7nWzzacQwPI>
+
+---
+
+## 📣 Sprint 3 (N3)
+
+> Pedido do cliente: *"Mandei um aviso novo para a turma e ninguém recebeu, e o app não me
+> disse nada. Também quero conseguir tirar do ar um aviso que saiu errado, sem pedir ajuda
+> para ninguém."*
+
+### 🔍 O que a equipe encontrou no código
+- A coordenação **não tinha como publicar nem retirar avisos pelo app**: o `NoticeRepository`
+  só lia, e os avisos só podiam ser criados direto no console do Firebase.
+- **"Ninguém recebeu":** o `NoticeController` guardava a lista na primeira carga
+  (`keepAlive` + `if (!isRefreshed && state.isNotEmpty) return;`), então quem já estava com o
+  app aberto não via o aviso novo sem puxar a tela para atualizar.
+- **"O app não me disse nada":** sem internet, a gravação no Firestore espera a confirmação do
+  servidor para sempre; sem um prazo, a tela ficaria parada sem resposta.
+- A notificação push (FCM) nunca funcionou: o token só era impresso no console e não existe
+  servidor que envie a notificação.
+
+### 📝 User Story
+
+**US-03 - Publicar e retirar avisos com resposta clara**
+**Como** coordenação, **quero** publicar e retirar avisos pelo próprio app, sabendo na hora se
+deu certo ou errado, **para** que a turma receba o aviso certo sem eu depender de ninguém.
+
+*Critérios de aceite:*
+- **Dado** que sou coordenação, **quando** publico um aviso com título e mensagem (ou arquivo),
+  **então** vejo "Aviso publicado para a turma" e ele aparece no topo do mural.
+- **Dado** um aluno com o app aberto no mural, **quando** a coordenação publica um aviso,
+  **então** o aviso aparece para ele sem reabrir o app.
+- **Dado** que a publicação falha (sem internet, servidor recusa, arquivo acima de 2 MB),
+  **quando** toco em publicar, **então** vejo o motivo em português, o formulário continua
+  aberto com o que digitei e nenhum aviso pela metade é criado.
+- **Dado** que sou coordenação, **quando** retiro um aviso e confirmo, **então** ele some do
+  mural de todos e vejo "Aviso retirado do mural".
+- **Dado** que sou aluno, **quando** abro um aviso, **então** não vejo as opções de publicar
+  nem retirar, e o servidor recusa se eu tentar por fora do app.
+
+### 🗺️ Plano do release
+
+**Objetivo:** a coordenação publica e retira avisos sozinha, com resposta clara, e a turma
+recebe na hora.
+
+| # | Item do MVP | MoSCoW | Justificativa |
+|---|---|---|---|
+| 1 | Publicar aviso pelo app (título + mensagem) | Must | É o pedido central do cliente |
+| 2 | Retirar aviso com confirmação | Must | "Tirar do ar um aviso que saiu errado" |
+| 3 | Mural em tempo real | Must | Causa do "ninguém recebeu" |
+| 4 | Resposta clara: prazo, erro em português, nada pela metade | Must | Causa do "o app não me disse nada" |
+| 5 | Item de reuso: `FileStorage` (Adapter) | Must | Exigido pela N3 e usado pelo anexo |
+| 6 | Anexar PDF ou imagem ao aviso | Should | Avisos antigos já eram PDF; útil, mas o texto resolve o pedido |
+
+**Fica para depois:**
+- **Notificação push (Won't):** precisa de um servidor para enviar (Cloud Functions, que exige o
+  plano pago Blaze) e de guardar o token de cada aparelho. O mural em tempo real resolve o
+  pedido sem custo.
+- **Editar aviso (Could):** retirar e publicar de novo atende o caso do aviso errado.
+
+### 🏃 Sprint 3
+
+**Sprint Goal:** *a coordenação publica e retira avisos pelo app e sempre sabe se deu certo; a
+turma vê o aviso na hora.*
+
+| Item | Descrição | MoSCoW | Pts (Planning Poker) |
+|---|---|---|---|
+| N3-1 | Teste de regressão + `FileStorage` (Adapter) | Must | _<votar>_ |
+| N3-2 | Repositório e controller: publicar, retirar, tempo real, prazo | Must | _<votar>_ |
+| N3-3 | Tela: botão Novo aviso, formulário, retirar com confirmação | Must | _<votar>_ |
+| N3-4 | Anexo no aviso | Should | _<votar>_ |
+| N3-5 | README da Sprint 3 + vídeo | Must | _<votar>_ |
+
+**Definition of Done:** a mesma da Sprint 2 (teste no caminho principal, sem code smell novo,
+revisado por um colega em PR, mergeado na `main`, CI verde).
+
+**Papéis:** ver a tabela da equipe, coluna Sprint 3.
+
+### ♻️ Item de reuso: padrão Adapter
+- **Problema real:** o `DocumentController` dependia diretamente do `SupabaseStorageService`, e
+  os avisos também iam precisar guardar arquivos.
+- **Padrão:** **Adapter**. A interface `FileStorage` (`lib/src/core/services/file_storage.dart`)
+  define `upload` e `delete`; o `SupabaseStorageService` é o adaptador da API REST do Supabase.
+  Documentos e avisos usam a interface pelo `fileStorageProvider`; trocar de serviço é escrever
+  outro adaptador, sem mexer em quem usa.
+- **Teste que protege:** `test/features/documents/document_controller_test.dart` (regressão da
+  exclusão, escrita antes da mudança e passando antes e depois) e o teste de contrato em
+  `supabase_storage_service_test.dart`. Nos testes, o `FakeStorageService` implementa a mesma
+  interface.
+
+### 🧪 Testes da Sprint 3
+- `test/features/notices/notice_repository_test.dart`: leitura de avisos antigos, gravação,
+  retirada e lista em tempo real.
+- `test/features/notices/notice_controller_test.dart`: só a coordenação publica/retira,
+  validação, recusa do storage, servidor sem resposta e anexo órfão.
+- `test/features/notices/notice_screens_test.dart`: botão Novo aviso só para a coordenação,
+  aviso aparecendo no mural sem recarregar, erro no formulário e retirada com confirmação.
+
+**Prints:**
+- _<print da votação do Planning Poker com os votos de todos>_
+- _<print do `flutter test` passando>_
+
+### 📊 Resultado
+- **Sprint Goal:** _<atingido? sim/não e por quê>_
+- **O que ficou de fora:** notificação push (ver Plano do release).
+- **Vídeo:** _<preencher: link não-listado>_
 
 ---
 

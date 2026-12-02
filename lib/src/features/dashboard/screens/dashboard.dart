@@ -6,28 +6,52 @@ import '../../../core/common_widgets/fx/app_page.dart';
 import '../../../core/common_widgets/fx/reveal_in.dart';
 import '../../../core/common_widgets/sliver_message.dart';
 import '../../../core/design/app_tokens.dart';
-import '../../../models/notice_model.dart';
 import '../../../providers/utils_providers.dart';
 import '../controllers/carousel_controller.dart';
-import '../controllers/notice_controller.dart';
+import '../repository/notice_repository.dart';
 import 'widgets/notice_tile.dart';
+import 'widgets/publish_notice_sheet.dart';
 
 class Dashboard extends ConsumerWidget {
   const Dashboard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    var noticesFuture = ref.watch(noticeFutureProvider());
+    // Em tempo real: aviso publicado ou retirado aparece/some para a turma
+    // sem reabrir o app (US-03).
+    final noticesAsync = ref.watch(noticesStreamProvider);
     var carouselFuture = ref.watch(carouselFutureProvider());
-    List<Notice> notices = ref.read(noticeControllerProvider);
     List<Image> carouselImages = ref.read(carouselControllerProvider);
-    final firstName =
-        (ref.watch(myUserProvider)?.name ?? '').trim().split(' ').first;
+    final user = ref.watch(myUserProvider);
+    final firstName = (user?.name ?? '').trim().split(' ').first;
+    final isCoordinator = user?.isCoordinator ?? false;
     return Scaffold(
       backgroundColor: Colors.transparent,
+      floatingActionButton: !isCoordinator
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 84),
+              child: FloatingActionButton.extended(
+                key: const ValueKey('new-notice'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final published = await showPublishNoticeSheet(context);
+                  if (published == true) {
+                    messenger.showSnackBar(const SnackBar(
+                      content: Text('Aviso publicado para a turma'),
+                      backgroundColor: Colors.green,
+                    ));
+                  }
+                },
+                backgroundColor: AppTokens.primary,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.campaign_rounded),
+                label: const Text('Novo aviso',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
       body: RefreshIndicator(
-        onRefresh: () =>
-            ref.watch(noticeFutureProvider(isRefreshed: true).future),
+        onRefresh: () => ref.refresh(noticesStreamProvider.future),
         child: CustomScrollView(
           slivers: [
             SliverContent(
@@ -76,8 +100,8 @@ class Dashboard extends ConsumerWidget {
               ),
             ),
             SliverContent(
-              sliver: noticesFuture.when(
-                data: (data) {
+              sliver: noticesAsync.when(
+                data: (notices) {
                   if (notices.isEmpty) {
                     return const SliverToBoxAdapter(
                       child: EmptyState(

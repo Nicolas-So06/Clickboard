@@ -6,23 +6,6 @@ part of 'document_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$supabaseStorageServiceHash() =>
-    r'1fce48d87f08f108cbce60e0237acb846451617c';
-
-/// See also [supabaseStorageService].
-@ProviderFor(supabaseStorageService)
-final supabaseStorageServiceProvider =
-    Provider<SupabaseStorageService>.internal(
-  supabaseStorageService,
-  name: r'supabaseStorageServiceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$supabaseStorageServiceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef SupabaseStorageServiceRef = ProviderRef<SupabaseStorageService>;
 String _$remoteFileServiceHash() => r'cb7910ddba4e99c3f3b68971daab7658987c6547';
 
 /// See also [remoteFileService].
