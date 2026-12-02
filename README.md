@@ -339,7 +339,7 @@ implementa a mesma interface.
   real, que resolve o "ninguém recebeu" sem notificação push.
 - O que ficou de fora e por quê: notificações push (precisam de servidor pago) e editar aviso (o cliente
   não pediu).
-- Vídeo de demonstração: `<inserir link não listado>`
+- Vídeo de demonstração: <https://youtu.be/4CRCsHB8Xzc>
 
 ### Links
 
